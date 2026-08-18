@@ -1,5 +1,4 @@
-"""Tools package for ros2-mcp."""
+"""MCP tools for ros2-mcp."""
+from .tf_tree import TF_TREE_TOOL, handle_tf_tree
 
-from ros2_mcp.tools.tf_tree import TFTreeTool
-
-__all__ = ["TFTreeTool"]
+__all__ = ["TF_TREE_TOOL", "handle_tf_tree"]

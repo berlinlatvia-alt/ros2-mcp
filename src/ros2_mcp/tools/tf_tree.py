@@ -1,46 +1,38 @@
-"""TF Tree tool for ros2-mcp."""
+"""
+TF Tree MCP tool for ros2-mcp.
+Provides the ros2_tf_tree tool to inspect the TF tree.
+"""
+from typing import Any, Dict
+from mcp.types import Tool
+from ros2_mcp.mock.tf_tree import get_mock_tf_tree
 
-from typing import Any, Dict, List
-from mcp.types import TextContent
 
-from ros2_mcp.tools.base import Tool
-
-
-class TFTreeTool(Tool):
-    """Tool to get the TF tree structure."""
-
-    name = "get_tf_tree"
-    description = "Get the transform tree (TF tree) showing frame relationships"
-    input_schema = {
+TF_TREE_TOOL = Tool(
+    name="ros2_tf_tree",
+    description="Get the ROS2 TF tree structure. Returns map->odom->base_link in mock mode.",
+    inputSchema={
         "type": "object",
         "properties": {},
-        "required": [],
-    }
+        "additionalProperties": False,
+    },
+)
 
-    async def execute(self, arguments: Dict[str, Any]) -> List[TextContent]:
-        """Execute the TF tree tool."""
-        # In mock mode, return a simple map -> odom -> base_link tree
-        tf_tree = {
-            "frames": [
-                {
-                    "frame_id": "map",
-                    "parent_id": None,
-                    "children": ["odom"]
-                },
-                {
-                    "frame_id": "odom",
-                    "parent_id": "map",
-                    "children": ["base_link"]
-                },
-                {
-                    "frame_id": "base_link",
-                    "parent_id": "odom",
-                    "children": []
-                }
-            ],
-            "edges": [
-                {"parent": "map", "child": "odom"},
-                {"parent": "odom", "child": "base_link"}
-            ]
-        }
-        return [TextContent(type="text", text=str(tf_tree))]
+
+async def handle_tf_tree(arguments: Dict[str, Any]) -> Dict[str, Any]:
+    """Handle the ros2_tf_tree tool call."""
+    tf_tree = get_mock_tf_tree()
+    tree = tf_tree.get_tree()
+    transforms = tf_tree.get_transforms()
+    
+    return {
+        "content": [
+            {
+                "type": "text",
+                "text": f"TF Tree:\n{tree}\n\nTransforms:\n{transforms}",
+            }
+        ],
+        "structuredContent": {
+            "tree": tree,
+            "transforms": transforms,
+        },
+    }
